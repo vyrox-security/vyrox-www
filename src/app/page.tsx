@@ -1,34 +1,41 @@
+import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import TrustStrip from "@/components/TrustStrip";
-import BentoGrid from "@/components/BentoGrid";
-import Features from "@/components/Features";
+import HowItWorks from "@/components/HowItWorks";
 import Personas from "@/components/Personas";
 import TrustModel from "@/components/TrustModel";
 import Pricing from "@/components/Pricing";
 import Footer from "@/components/Footer";
 
 /**
- * Product-led narrative:
- *  1. Hero (void)          - MSSP promise + the live console work queue
- *  2. TrustStrip (void)    - honest, in-production trust signals
- *  3. BentoGrid (bone)     - Section 01: the triage pipeline, on the console
- *  4. Features (bone)      - Section 02: the moat (evidence pack + autonomy)
- *  5. Personas (void)      - same promise, two ways (MSSP / lean team)
- *  6. TrustModel (bone)    - Section 03: open-core, total transparency
- *  7. Pricing (bone)       - Section 04: priced for the analyst
- *  8. Footer (bone)        - final CTA
+ * Landing page, top to bottom:
+ *  1. Hero        - headline, the two CTAs, and the layered product panes
+ *  2. HowItWorks  - the five steps every alert goes through, in order
+ *  3. Personas    - who it's for: MSSPs and MDR vs lean in-house teams
+ *  4. TrustModel  - what you can check yourself without trusting us
+ *  5. Pricing     - the free 30-day design-partner pilot
+ *  Footer         - the final call to action and the links
+ *
+ * Header and Footer sit outside <main> so they become the banner and
+ * contentinfo landmarks; the skip link jumps past the sticky nav.
  */
 export default function Home() {
   return (
-    <main className="relative min-h-screen text-white selection:bg-[#E8462E] selection:text-[#F2EAD8]">
-      <Hero />
-      <TrustStrip />
-      <BentoGrid />
-      <Features />
-      <Personas />
-      <TrustModel />
-      <Pricing />
+    <>
+      <a
+        href="#main"
+        className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main">
+        <Hero />
+        <HowItWorks />
+        <Personas />
+        <TrustModel />
+        <Pricing />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

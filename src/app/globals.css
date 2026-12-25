@@ -1,557 +1,254 @@
 @import "tailwindcss";
 
 /* =============================================================
-   VYROX DESIGN SYSTEM
-   "We extract the signal" - editorial brutalism, noir tactical
+   Vyrox marketing site: design tokens and the few global rules.
+
+   "Clear glass over a case file". A light mineral canvas lit by
+   one diagonal window light, frosted chrome for the nav and the
+   hero panes, translucent-solid content panels, one cobalt action
+   colour, and ember kept for the V mark alone (it lives in the
+   PNG, so there is no ember token on purpose). Dark mode follows
+   the OS. The values match the console's shared tokens.css so the
+   site and the product read as the same thing.
+
+   Every ink token is 4.5:1 or better on the darkest canvas corner
+   and on both glass surfaces, in both themes. I checked the
+   composited values, not the raw rgba, because the glass is
+   translucent and what matters is what ends up behind the text.
    ============================================================= */
 
 @theme {
-  /* Surfaces - void (pre-signal) and bone (post-signal) */
-  --color-void:   #050505;
-  --color-pitch:  #0A0A0B;
-  --color-graphite: #14141A;
-  --color-ash:    #1F1F26;
+  /* Canvas, and the window light that falls across it top-left to bottom-right */
+  --color-canvas: #e6eaee;
+  --color-light-from: #f1f4f7;
+  --color-light-to: #d9e0e7;
 
-  --color-bone:   #F2EAD8;       /* warm paper - the "signal" surface */
-  --color-paper:  #F6F0E1;
-  --color-linen:  #ECE3CC;
-  --color-ink:    #0E0A05;
-  --color-graphite-dark: #2A2118;
-  --color-clay:   #6B5E48;
+  /* Glass. Chrome is frosted (nav, hero panes); surface is for content and is
+     never blurred, because blur repaints on every scroll frame. Solid is what
+     both fall back to when blur is unavailable or the OS asks for less
+     transparency. */
+  --color-chrome: rgb(255 255 255 / 0.58);
+  --color-chrome-edge: rgb(255 255 255 / 0.65);
+  --color-surface: rgb(255 255 255 / 0.8);
+  --color-solid: #f7f9fb;
+  --color-line: rgb(17 24 33 / 0.08);
 
-  /* Signal accents - refined ember palette */
-  --color-ember:    #E8462E;     /* primary signal */
-  --color-ember-2:  #FF6A3D;
-  --color-ember-3:  #FF9156;
-  --color-amber:    #C9892F;
-  --color-gold:     #D4AC5D;
-  --color-rust:     #8B2A12;
-  --color-marrow:   #FFE6B0;     /* warm highlight */
+  /* Ink */
+  --color-ink: #111821;
+  --color-ink-2: #3b4554;
+  --color-ink-3: #515b6b;
 
-  /* Fonts - Geist (body/UI) + Forma-style display grotesque + Geist Mono */
-  --font-display: var(--font-display-src), ui-sans-serif, system-ui, sans-serif;
-  --font-body:    var(--font-body-src), ui-sans-serif, system-ui, sans-serif;
-  --font-mono:    var(--font-mono-src), ui-monospace, "SF Mono", Menlo, monospace;
+  /* Action: links, primary buttons, focus. Never a severity, never decoration. */
+  --color-action: #2340c4;
+  --color-action-hover: #1a2f96;
+  --color-on-action: #ffffff;
+
+  /* Severity and verification, copied from packages/shared tokens.css. In the
+     mock-ups each one always travels with an icon and a word. */
+  --color-critical: #a31d1d;
+  --color-critical-bg: #fce8e6;
+  --color-high: #8f4300;
+  --color-high-bg: #fdecd8;
+  --color-benign: #1b6a43;
+  --color-benign-bg: #e0f2e8;
+  --color-pass: #1b6a43;
+  --color-pass-bg: #e0f2e8;
+
+  /* One family for every word; the mono cut is for data only. The source
+     variables come from next/font in layout.tsx. */
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 1.25 type scale on a 15px body. I bake the display treatment (700,
+     -0.02em, 1.05) into the heading sizes so a heading only needs its size
+     class, and nobody can forget one of the three. */
+  --text-small: 0.8rem;
+  --text-small--line-height: 1.45;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.45;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
+  --text-lead: 1.171875rem;
+  --text-lead--line-height: 1.55;
+  --text-title: 1.4625rem;
+  --text-title--line-height: 1.2;
+  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.01em;
+  --text-h3: 1.83125rem;
+  --text-h3--line-height: 1.05;
+  --text-h3--font-weight: 700;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h2: 2.2875rem;
+  --text-h2--line-height: 1.05;
+  --text-h2--font-weight: 700;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h1: 2.8625rem;
+  --text-h1--line-height: 1.05;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.02em;
+
+  /* Shape hierarchy, smallest to largest. Blurred panes stay at 16px or less. */
+  --radius-tag: 6px;
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --radius-pane: 16px;
+
+  /* Only chrome casts a shadow; content panels get the hairline instead. */
+  --shadow-chrome: 0 8px 32px rgb(17 24 33 / 0.1);
 }
 
 @layer base {
-  :root {
-    --bg: var(--color-void);
-    --fg: #F4EFE3;
-
-    /* Editorial spacing rhythm */
-    --rhythm: 8px;
-
-    /* Motion easings - for CSS-only motion */
-    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-    --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
+  /* Dark theme. I override the theme variables on :root in the base layer,
+     which Tailwind emits after the theme layer, so every utility that reads
+     var(--color-*) flips without a dark: variant anywhere in the markup. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-canvas: #0b0f14;
+      --color-light-from: #131a24;
+      --color-light-to: #0b0f14;
+      --color-chrome: rgb(24 30 40 / 0.58);
+      --color-chrome-edge: rgb(255 255 255 / 0.08);
+      --color-surface: rgb(22 28 37 / 0.84);
+      --color-solid: #161c25;
+      --color-line: rgb(255 255 255 / 0.06);
+      --color-ink: #e8ecf2;
+      --color-ink-2: #b8c0cd;
+      --color-ink-3: #9aa3b2;
+      --color-action: #8ca8ff;
+      --color-action-hover: #a9beff;
+      --color-on-action: #0a1236;
+      --color-critical: #ff9b92;
+      --color-critical-bg: #3b1b1d;
+      --color-high: #ffb867;
+      --color-high-bg: #3a2713;
+      --color-benign: #7dd9a6;
+      --color-benign-bg: #14301f;
+      --color-pass: #7dd9a6;
+      --color-pass-bg: #14301f;
+      /* The light shadow vanishes on a near-black canvas, so dark gets a deeper one. */
+      --shadow-chrome: 0 8px 32px rgb(0 0 0 / 0.4);
+    }
   }
 
   html {
+    color-scheme: light dark;
+    /* The nav is sticky, so anchor jumps need to land below it, not under it. */
+    scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
-    font-feature-settings: "ss01", "ss02", "cv11";
-    /* fraunces optical sizing - let the variable axis do its job */
-    font-optical-sizing: auto;
-    /* Improve scroll perf on iOS - but DO NOT use scroll-behavior:smooth
-       because GSAP ScrollTrigger conflicts with native smooth scroll. */
-    -webkit-tap-highlight-color: transparent;
+    /* The window light. I put it on html with min-height rather than a fixed
+       background: the root's gradient then spans the whole document, so the
+       page starts bright and dims as you read down, with no fixed-attachment
+       repaint on scroll. */
+    min-height: 100%;
+    background: var(--color-canvas) linear-gradient(135deg, var(--color-light-from), var(--color-light-to)) no-repeat;
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-body);
-    font-weight: 400;
-    overflow-x: hidden;
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background: var(--color-ember);
-    color: var(--color-bone);
+    background: var(--color-action);
+    color: var(--color-on-action);
   }
 
-  /* Hide scrollbar on Webkit/Firefox while keeping function */
-  ::-webkit-scrollbar {
-    width: 10px;
+  /* One focus ring for everything, glass included: 3px in the action colour,
+     offset so it never sits on top of a translucent edge. */
+  :focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 2px;
   }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(232, 70, 46, 0.25);
-    border-radius: 0;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(232, 70, 46, 0.5);
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-/* =============================================================
-   TYPOGRAPHY - editorial display + technical body
-   ============================================================= */
-
-.font-display { font-family: var(--font-display); font-optical-sizing: auto; }
-.font-body    { font-family: var(--font-body); }
-.font-mono    { font-family: var(--font-mono); font-feature-settings: "ss01", "ss02", "zero", "calt"; }
-
-/* Emphasis word - display face, ember accent carries the emphasis */
-.display-wonk {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-/* Tight display headings - heavy grotesque, negative tracking */
-.display-tight {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
-}
-
-/* Editorial small-caps label */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-/* =============================================================
-   TEXTURES - atmospheric depth
-   ============================================================= */
-
-.bg-grain {
-  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: 220px 220px;
-}
-
-.bg-grid-void {
-  background-image:
-    linear-gradient(to right, rgba(255, 230, 176, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 230, 176, 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-.bg-grid-bone {
-  background-image:
-    linear-gradient(to right, rgba(14, 10, 5, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(14, 10, 5, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-/* Etched bone surface - letterpress texture */
-.surface-bone {
-  background:
-    radial-gradient(ellipse at 50% 0%, #FAF2DD 0%, transparent 60%),
-    radial-gradient(ellipse at 100% 100%, #E8DDC2 0%, transparent 50%),
-    linear-gradient(180deg, #F2EAD8 0%, #ECE3CC 100%);
-  color: var(--color-ink);
-}
-
-.surface-void {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(232, 70, 46, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 100% 100%, rgba(13, 11, 8, 1) 0%, transparent 70%),
-    var(--color-void);
-}
-
-/* Unified dark section surface (modern SaaS). Near-black with one soft ember
-   bloom at the top so sections separate by glow + hairline, not by colour. */
-.surface-deep {
-  background:
-    radial-gradient(ellipse 75% 50% at 50% -8%, rgba(232, 70, 46, 0.09) 0%, transparent 60%),
-    #07070a;
-  color: #f4efe3;
-}
-
-/* Elevated dark card / product window for the dark theme. */
-.card-deep {
-  background: #0d0f14;
-  border: 1px solid #232834;
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
-    0 30px 80px -30px rgba(0, 0, 0, 0.85);
-}
-.card-deep-hover {
-  transition: border-color 0.4s var(--ease-out-expo), box-shadow 0.4s ease;
-}
-.card-deep-hover:hover {
-  border-color: rgba(232, 70, 46, 0.4);
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
-    0 30px 80px -28px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(232, 70, 46, 0.18);
-}
-
-/* Diagonal cinema bars - editorial rule */
-.rule-diagonal {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    transparent 0,
-    transparent 6px,
-    currentColor 6px,
-    currentColor 7px
-  );
-}
-
-/* =============================================================
-   COMPONENTS - buttons, chips, terminal frames
-   ============================================================= */
-
-.btn-ember {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.95rem 1.6rem;
-  background: var(--color-ember);
-  color: #FFFFFF;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  border: 1px solid var(--color-ember);
-  border-radius: 0;
-  cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  transition: transform 0.4s var(--ease-out-expo);
-  /* inset top highlight + warm ring + glow so it reads as a raised,
-     unmissable primary even over the busy fire backdrop. */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 0 1px rgba(255, 138, 92, 0.35),
-    0 14px 34px -10px rgba(232, 70, 46, 0.6);
-}
-.btn-ember::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, #FF8157 0%, var(--color-ember) 50%, #B82A12 100%);
-  z-index: -1;
-  transform: translateY(101%);
-  transition: transform 0.5s var(--ease-out-expo);
-}
-.btn-ember:hover::before { transform: translateY(0); }
-.btn-ember:hover { transform: translateY(-2px); }
-.btn-ember:active { transform: translateY(0); }
-
-.btn-ghost {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.95rem 1.6rem;
-  /* faint frosted fill + a real border so the secondary reads as a button
-     over the fire wings, not a ghost lost in the noise. */
-  background: rgba(244, 239, 227, 0.06);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  border: 1px solid rgba(244, 239, 227, 0.55);
-  border-radius: 0;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  transition: border-color 0.4s var(--ease-out-expo), color 0.4s ease, background 0.4s ease;
-}
-.btn-ghost:hover {
-  border-color: var(--color-marrow);
-  color: var(--color-marrow);
-  background: rgba(255, 230, 176, 0.1);
-}
-
-.btn-ghost-bone {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.95rem 1.6rem;
-  background: transparent;
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  border: 1px solid rgba(14, 10, 5, 0.2);
-  cursor: pointer;
-  transition: all 0.4s var(--ease-out-expo);
-}
-.btn-ghost-bone:hover {
-  border-color: var(--color-ember);
-  color: var(--color-ember);
-  background: rgba(232, 70, 46, 0.05);
-}
-
-/* Editorial chip / status pill */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
-  color: rgba(244, 239, 227, 0.55);
-}
-.chip-bone {
-  color: rgba(14, 10, 5, 0.45);
-}
-.chip-ember {
-  color: var(--color-ember);
-  border-color: rgba(232, 70, 46, 0.4);
-}
-
-/* Terminal window chrome */
-.term-window {
-  background: #07060A;
-  border: 1px solid rgba(255, 230, 176, 0.08);
-  border-radius: 0;
-  box-shadow:
-    0 1px 0 0 rgba(255, 230, 176, 0.04) inset,
-    0 30px 80px -20px rgba(0, 0, 0, 0.7);
-}
-.term-window-bone {
-  background: #FBF6E7;
-  border: 1px solid rgba(14, 10, 5, 0.1);
-  box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.5) inset,
-    0 18px 50px -12px rgba(14, 10, 5, 0.18);
-}
-
-/* =============================================================
-   UTILITIES - text gradients, hover lifts
-   ============================================================= */
-
-.text-gradient-ember {
-  background: linear-gradient(120deg, #FF9156 0%, var(--color-ember) 45%, #B82A12 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-gradient-bone {
-  background: linear-gradient(180deg, #FFFCF5 0%, #C9BFA8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-gradient-ink {
-  background: linear-gradient(180deg, #0E0A05 0%, #6B5E48 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Smoldering ember - bright crown fading into deep rust shadow.
-   Used for the "noise" headline: reads as wasted heat / unrefined fire,
-   contrasting with the .text-gradient-ember (full-bright) used on signal.
-
-   NOTE: drop-shadow is intentionally NOT on the text node - those filters
-   force a separate compositing layer per glyph and tank scroll perf when
-   the headline is in view. The wrapper handles the glow instead. */
-.text-gradient-smolder {
-  background:
-    linear-gradient(180deg,
-      #FFB36A 0%,
-      #FF6A3D 28%,
-      #E8462E 55%,
-      #8B2A12 82%,
-      #3A0A03 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Wrapper provides the ember halo behind smolder text - desktop only. */
-.smolder-glow {
-  position: relative;
-  isolation: isolate;
-}
-.smolder-glow::before {
-  content: "";
-  position: absolute;
-  inset: -10% -5%;
-  background: radial-gradient(ellipse at center, rgba(232, 70, 46, 0.16) 0%, transparent 60%);
-  z-index: -1;
-  pointer-events: none;
-}
-@media (max-width: 768px) {
-  .smolder-glow::before { display: none; }
-}
-
-.hover-magnetic {
-  transition: transform 0.5s var(--ease-out-expo);
-  will-change: transform;
-}
-
-.hover-lift {
-  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s ease;
-}
-.hover-lift:hover {
-  transform: translateY(-3px);
-}
-
-/* =============================================================
-   GSAP REVEAL SCAFFOLDING - initial state hidden, JS reveals
-   ============================================================= */
-
-.reveal-char,
-.reveal-word,
-.reveal-line,
-.reveal-fade {
-  opacity: 0;
-}
-.reveal-y {
-  opacity: 0;
-  transform: translate3d(0, 36px, 0);
-}
-.reveal-clip {
-  clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
-}
-
-/* Don't animate if JS is off */
-.no-js .reveal-char,
-.no-js .reveal-word,
-.no-js .reveal-line,
-.no-js .reveal-fade,
-.no-js .reveal-y {
-  opacity: 1;
-  transform: none;
-}
-
-/* Marquee track (used in Signal section) */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.marquee-track {
-  display: inline-flex;
-  white-space: nowrap;
-  animation: marquee 28s linear infinite;
-}
-
-/* Terminal caret - hard step blink for the live audit-log prompt */
-@keyframes caret-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.caret-blink {
-  animation: caret-blink 1.05s step-end infinite;
-}
-
-/* Scanline shimmer - used as accent */
-@keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(2000%); }
-}
-.scanline::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 0%, rgba(232, 70, 46, 0.5) 50%, transparent 100%);
-  pointer-events: none;
-  animation: scan 4s linear infinite;
-  mix-blend-mode: screen;
-}
-
-/* =============================================================
-   PERFORMANCE - containment + GPU layers
-   ============================================================= */
-
-/* Layout/style isolation - does NOT include `paint`, which would clip
-   absolutely-positioned children that intentionally overflow (e.g. the
-   "-top-3" label pills on each card). */
-.contain-layout {
-  contain: layout style;
-}
-
-/* Force a GPU compositing layer for actively-animated elements only.
-   Don't apply globally - permanent will-change wastes memory. */
-.gpu {
-  transform: translate3d(0, 0, 0);
-}
-
-/* =============================================================
-   MOBILE PERF OVERRIDES - strip the expensive properties
-   ============================================================= */
-
-@media (max-width: 768px) {
-  /* mix-blend-mode forces a stacking context + compositing layer for
-     every painted pixel underneath. Catastrophic on mobile GPUs. */
-  .mb-screen,
-  .mb-overlay,
-  .mb-multiply,
-  [class*="mix-blend"] {
-    mix-blend-mode: normal !important;
+@layer components {
+  /* Frosted chrome. Only the nav and the two hero panes use this. The light
+     edge on the top and left is the window light catching the glass; the
+     other two edges get the ordinary hairline. */
+  .glass {
+    background: var(--color-chrome);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--color-line);
+    border-top-color: var(--color-chrome-edge);
+    border-left-color: var(--color-chrome-edge);
+    box-shadow: var(--shadow-chrome);
   }
 
-  /* Backdrop-filter (blur) is the #2 mobile killer after SVG blur. */
-  [class*="backdrop-blur"],
-  [style*="backdrop-filter"] {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+  /* Without blur, 58% white over the canvas just looks washed out and the
+     pane behind shows through sharp, so both fallbacks go fully solid. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--color-solid);
+    }
   }
 
-  /* Strip the grain texture on mobile - 220x220 SVG tile repainted every
-     scroll frame, no aesthetic value when GPU is choking. */
-  .bg-grain { background-image: none !important; }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--color-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
 
-  /* SVG Gaussian blur filter on Hero wings. The CSS `filter` property
-     overrides the SVG `filter=` attribute - flip it to none on mobile. */
-  .svg-filter-blur { filter: none !important; }
+  /* Buttons. 44px tall so they are a comfortable touch target, and the only
+     motion is a 150ms colour change that answers the pointer. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: var(--text-body);
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
 
-  /* Drop pin-spacing artifacts when we disable pins via JS matchMedia. */
-  body { overflow-x: hidden; }
+  .btn-primary {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-action-hover);
+  }
+
+  .btn-secondary {
+    background: var(--color-surface);
+    border-color: var(--color-line);
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 
-/* Pointer-coarse devices (touch) - never run hover-only animations.
-   Catches iPads in landscape that match desktop widths. */
-@media (pointer: coarse) {
-  .hover-magnetic, .hover-lift { will-change: auto; }
-}
-
-/* Reduced motion overrides - flatten everything */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .reveal-char,
-  .reveal-word,
-  .reveal-line,
-  .reveal-fade,
-  .reveal-y {
-    opacity: 1;
-    transform: none;
-  }
-  .reveal-clip {
-    clip-path: none;
+/* The hero's one load moment. The panes start hidden only when scripts can
+   run and motion is welcome, so GSAP gets a clean first frame and there is no
+   visible-then-hidden flash while the page hydrates. I never hide the
+   headline or the buttons this way: if the bundle fails to load, the worst
+   case is two missing pictures, not a blank hero. Browsers that don't know
+   the scripting feature skip the block and show the panes in place. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero-pane] {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }

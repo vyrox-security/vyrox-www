@@ -1,49 +1,45 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono } from "next/font/google";
 import "./globals.css";
 
 /* Type system:
-   - Body / UI / general content: Geist (Vercel) - clean neo-grotesque.
-   - Display / headings: Forma (DJR) is commercial and not on Google Fonts;
-     Bricolage Grotesque is the closest free characterful display grotesque,
-     giving the premium contrast + hierarchy Forma provides against Geist.
-     Swap in licensed Forma via next/font/local when available.
-   - Mono / code: Geist Mono (pairs with Geist). */
-const display = Bricolage_Grotesque({
-  variable: "--font-display-src",
+   - Everything, headlines included: Atkinson Hyperlegible Next. It was drawn
+     for legibility first, which is the whole job for people who read alerts
+     all day, and one family keeps the page quiet.
+   - Data only (hashes, IDs, routes): Atkinson Hyperlegible Mono, never labels.
+   Both are variable fonts, so I leave weight unset and next/font ships the
+   one variable file instead of a file per weight. */
+const sans = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
-const body = Geist({
-  variable: "--font-body-src",
+const mono = Atkinson_Hyperlegible_Mono({
+  variable: "--font-atkinson-mono",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const mono = Geist_Mono({
-  variable: "--font-mono-src",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Vyrox Security · We extract the signal",
+  title: "Vyrox Security: EDR alert triage with a person approving every action",
   description:
-    "Vyrox Security is the autonomous, auditable action layer for security operations. We triage your EDR alerts, contain the real threats on your approval, and hand each client a tamper-evident record their auditor can verify.",
+    "Vyrox triages the EDR alerts your team already manages, contains threats only when a person approves, and writes every step to a signed, hash-chained audit trail your clients can verify.",
   openGraph: {
-    title: "Vyrox Security · We extract the signal",
+    title: "Vyrox Security: EDR alert triage with a person approving every action",
     description:
-      "The auditable action layer for MSSPs. Deterministic triage, human-approved containment, and an owned, verifiable evidence pack for every client.",
+      "Alert triage for MSSPs and lean security teams. Rules and a model sort the alerts, a person approves every containment, and each client gets an evidence pack they can verify offline.",
     type: "website",
   },
 };
 
+// The browser chrome tint follows the canvas in each theme.
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6eaee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0f14" },
+  ],
 };
 
 export default function RootLayout({
@@ -52,11 +48,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-[#050505]">{children}</body>
+    <html lang="en" className={`${sans.variable} ${mono.variable} antialiased`}>
+      <body>{children}</body>
     </html>
   );
 }
