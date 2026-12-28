@@ -13,7 +13,7 @@ import Footer from "@/components/Footer";
  *  Footer         - brand, release and links
  *
  * Header and Footer sit outside <main> so they become the banner and
- * contentinfo landmarks; the skip link jumps past the sticky nav.
+ * contentinfo landmarks; the skip link jumps past the fixed nav.
  */
 export default function Home() {
   return (

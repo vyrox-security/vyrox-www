@@ -99,6 +99,15 @@
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* How much of the nav's pointer glow is showing, 0..1. Registered so the
+   glow can fade in and out by transitioning a plain number; an unregistered
+   custom property would just jump. */
+@property --spot {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -214,6 +223,239 @@
   .link-quiet:hover {
     color: var(--color-ink);
     text-decoration-color: currentColor;
+  }
+
+  /* ---------------------------------------------------------
+     Site header
+     --------------------------------------------------------- */
+
+  .site-header {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-start: 0;
+    z-index: 40;
+  }
+
+  /* The bar behind the header. At the top of the page it's invisible, so the
+     nav floats on the hero like the reference drawing; as you scroll it fades
+     up to dark glass so the links stay legible over whatever passes under.
+     The fade is a scroll-driven animation, so no scroll listener. Browsers
+     without scroll timelines skip the @supports block and keep the bar on,
+     which looks fine over the dark hero too. */
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(5 6 8 / 0.74);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border-block-end: 1px solid var(--color-line);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .site-header::before {
+      opacity: 0;
+      animation: header-solidify linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 8rem;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header::before {
+      background: var(--color-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .nav-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.04);
+    font-size: var(--text-ui);
+    font-weight: 700;
+    transition: border-color 150ms ease-out;
+  }
+
+  .nav-menu-btn:hover {
+    border-color: rgb(255 255 255 / 0.3);
+  }
+
+  .nav-pill a {
+    position: relative;
+    z-index: 1;
+    display: block;
+    border-radius: var(--radius-pill);
+    padding: 0.5rem 1rem;
+    font-size: var(--text-ui);
+    font-weight: 700;
+    color: var(--color-ink-2);
+    transition: color 150ms ease-out;
+  }
+
+  .nav-pill a:hover,
+  .nav-pill a:focus-visible {
+    color: var(--color-ink);
+  }
+
+  /* Narrow screens: the list is a native popover panel under the header.
+     Gated on popover support; a browser without it shows the links as a
+     plain row instead of a panel stuck open over the page. */
+  @supports selector(:popover-open) {
+    .nav-pill:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      position: fixed;
+      inset: auto;
+      inset-block-start: 4.75rem;
+      inset-inline-end: 1rem;
+      margin: 0;
+      inline-size: min(calc(100dvw - 2rem), 18rem);
+      padding: 0.5rem;
+      border: 1px solid var(--color-line);
+      border-radius: 1.25rem;
+      background: rgb(12 13 17 / 0.96);
+      color: var(--color-ink);
+      box-shadow: 0 24px 64px rgb(0 0 0 / 0.55);
+    }
+
+    .nav-pill:popover-open a {
+      padding: 0.75rem 1rem;
+      font-size: var(--text-body);
+    }
+  }
+
+  /* Wide screens: the same list, inline, as a transparent pill. I override
+     the popover's UA styles here rather than removing the attribute, because
+     the menu button that could open it is hidden at this width. */
+  @media (width >= 64rem) {
+    .nav-menu-btn {
+      display: none;
+    }
+
+    .nav-pill,
+    .nav-pill:popover-open {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.125rem;
+      position: relative;
+      inset: auto;
+      margin: 0;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      padding: 0.3125rem;
+      border: 1px solid rgb(255 255 255 / 0.09);
+      border-radius: var(--radius-pill);
+      color: var(--color-ink);
+      box-shadow: none;
+      background-color: rgb(255 255 255 / 0.03);
+      /* A soft light that follows the pointer across the glass. --spot-x and
+         --spot-y come from Header.tsx; --spot fades it in and out. */
+      background-image: radial-gradient(
+        9rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgb(255 255 255 / calc(var(--spot) * 0.07)),
+        transparent 70%
+      );
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(140%);
+      transition: --spot 400ms ease-out;
+    }
+
+    .nav-pill:popover-open a {
+      padding: 0.5rem 1rem;
+      font-size: var(--text-ui);
+    }
+
+    .nav-pill:hover {
+      --spot: 1;
+    }
+
+    /* The ember edge: the same pointer glow, but painted only on the 1px
+       border. The mask cuts the content box out of the padding box, leaving
+       a ring that lights up under the pointer like a rim catching a light. */
+    .nav-pill::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      background: radial-gradient(
+        6.5rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgb(239 80 40 / calc(var(--spot) * 0.95)),
+        transparent 70%
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    }
+
+    /* The highlight that slides to whichever link the pointer or focus is on.
+       It's anchored to the hot item with CSS anchor positioning and moves by
+       transitioning its insets, so there's no JS measuring here at all. With
+       nothing hot the anchor disappears, the insets fall back to auto and it
+       fades out where it stands. */
+    .nav-pill::before {
+      content: "";
+      position: absolute;
+      position-anchor: --nav-hot;
+      inset-block-start: anchor(self-start);
+      inset-block-end: anchor(self-end);
+      inset-inline-start: anchor(self-start);
+      inset-inline-end: anchor(self-end);
+      border-radius: var(--radius-pill);
+      background: rgb(255 255 255 / 0.08);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms ease-out;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 200ms ease-out,
+          inset 380ms var(--ease-glide);
+      }
+
+      /* Forced colours drop backgrounds, so draw the highlight as an outline. */
+      @media (forced-colors: active) {
+        background: none;
+        border: 1px solid CanvasText;
+      }
+    }
+
+    .nav-pill li:is(:hover, :focus-within) {
+      anchor-name: --nav-hot;
+    }
+
+    .nav-pill:has(li:is(:hover, :focus-within))::before {
+      opacity: 1;
+    }
+
+    /* No anchor positioning: no sliding highlight, just a highlight on the
+       link itself. */
+    @supports not (anchor-name: --nav-hot) {
+      .nav-pill::before {
+        content: none;
+      }
+
+      .nav-pill a:hover {
+        background: rgb(255 255 255 / 0.08);
+      }
+    }
   }
 
   /* ---------------------------------------------------------
@@ -855,6 +1097,12 @@
 @keyframes receipt-print {
   from {
     translate: 0 -100%;
+  }
+}
+
+@keyframes header-solidify {
+  to {
+    opacity: 1;
   }
 }
 
