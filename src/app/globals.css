@@ -12,7 +12,11 @@
    "this is Vyrox" or "this is where you are".
 
    The one loud thing is the hero: pixel hands, a machine's and a
-   person's, reaching for the V.
+   person's, reaching for the V. Below it the page doesn't describe
+   the product, it hands it to you: a redacted case file you
+   declassify by scrolling, a decision only you can make, and a
+   hash chain you can try to break. Hairlines and plain type
+   around those, no decoration for its own sake.
    ============================================================= */
 
 @theme {
@@ -34,6 +38,11 @@
   --color-ember: #ef5028;
   --color-action: #ff8a63;
   --color-action-hover: #ffb194;
+
+  /* Verification states for the audit chain: broken and intact. Both clear
+     9:1 on the canvas, and each always travels with a word, never alone. */
+  --color-critical: #ff8f85;
+  --color-pass: #7dd9a6;
 
   /* One family for every word; the mono cut is for data only. The source
      variables come from next/font in layout.tsx. */
@@ -160,6 +169,22 @@
   .btn-secondary:hover {
     border-color: rgb(255 255 255 / 0.4);
     background: rgb(255 255 255 / 0.04);
+  }
+
+  /* A pressed choice (Approve or Deny in the story) reads as filled, so the
+     chosen one is obvious even after the pointer has moved away. */
+  .btn-secondary[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .btn-primary[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px var(--color-ember);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   /* The quiet second action next to a primary button: a link that looks
@@ -341,6 +366,406 @@
     inset-inline: -60%;
     background: linear-gradient(105deg, transparent 40%, rgb(255 244 236 / 0.5) 50%, transparent 60%);
   }
+
+  /* ---------------------------------------------------------
+     Alert story: the case file and the steps beside it
+     --------------------------------------------------------- */
+
+  /* The case file stays in view while the steps scroll past. On a phone it
+     sits over the top of the screen and the steps slide under it, so it
+     needs an opaque backing there; on wide screens it has its own column. */
+  .story-case {
+    position: sticky;
+    inset-block-start: 5rem;
+    z-index: 2;
+    align-self: start;
+    padding-block: 0.75rem;
+    background: var(--color-canvas);
+
+    @media (width >= 64rem) {
+      inset-block-start: 7.5rem;
+      padding-block: 0;
+      background: none;
+    }
+  }
+
+  .story-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: 72svh;
+    padding-block: 3rem;
+    transition: opacity 450ms var(--ease-glide);
+  }
+
+  /* Steps you aren't on fade back, so the eye stays on the one the case file
+     is showing. Only with scripts (otherwise nothing ever becomes active),
+     never on the step holding focus, and not when the OS asks for contrast. */
+  @media (scripting: enabled) and (prefers-contrast: no-preference) {
+    .story-step[data-active="false"]:not(:focus-within) {
+      opacity: 0.35;
+    }
+  }
+
+  .case {
+    overflow: clip;
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: #0a0b0e;
+  }
+
+  .case-head {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem 1.25rem;
+    border-block-end: 1px solid var(--color-line);
+    font-size: var(--text-small);
+    color: var(--color-ink-2);
+  }
+
+  .case-part {
+    padding: 1rem 1.25rem;
+
+    & + & {
+      border-block-start: 1px dashed rgb(255 255 255 / 0.08);
+    }
+
+    @media (width < 64rem) {
+      padding-block: 0.625rem;
+    }
+  }
+
+  .case-label {
+    font-size: var(--text-small);
+    color: var(--color-ink-3);
+  }
+
+  .case-data {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+
+    & dt {
+      color: var(--color-ink-3);
+    }
+  }
+
+  .case-chip {
+    display: inline-flex;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-tag);
+    background: rgb(255 143 133 / 0.12);
+    font-size: var(--text-small);
+    font-weight: 700;
+    color: var(--color-critical);
+  }
+
+  /* Redaction. Every not-yet-reached fact sits under a black bar that slides
+     off, right to left, when its part opens. The text is always in the DOM
+     underneath; only the bar moves, and only on the compositor. */
+  .redact {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0.06em -0.15em;
+      border-radius: 3px;
+      background: #26282e;
+      transform-origin: right center;
+      transition: scale 700ms var(--ease-glide);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  .case-part[data-open="true"] .redact::after {
+    scale: 0 1;
+  }
+
+  /* The decision, rubber-stamped. It's only rendered once you decide, so
+     @starting-style gives it the moment of coming down onto the page. */
+  .stamp {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    rotate: -5deg;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ember);
+    transition:
+      scale 380ms cubic-bezier(0.2, 1.5, 0.35, 1),
+      opacity 160ms ease-out;
+
+    @starting-style {
+      scale: 1.8;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 160ms ease-out;
+
+      @starting-style {
+        scale: 1;
+      }
+    }
+
+    &[data-decision="denied"] {
+      color: var(--color-ink-2);
+    }
+  }
+
+  .stamp-by {
+    font-size: var(--text-small);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
+  /* The host's link to the network, as a dotted line that's cut in the
+     middle when the proxy isolates it. --cut is registered below so the gap
+     opens smoothly instead of appearing. */
+  .iso {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+  }
+
+  .iso-node {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tag);
+    color: var(--color-ink-2);
+    transition:
+      color 400ms ease-out,
+      border-color 400ms ease-out,
+      box-shadow 400ms ease-out;
+  }
+
+  .iso-link {
+    flex: 1;
+    block-size: 2px;
+    background: repeating-linear-gradient(90deg, var(--color-ink-3) 0 2px, transparent 2px 6px);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - var(--cut)), transparent 0 calc(50% + var(--cut)), #000 0);
+    mask-image: linear-gradient(90deg, #000 calc(50% - var(--cut)), transparent 0 calc(50% + var(--cut)), #000 0);
+    transition: --cut 700ms var(--ease-glide);
+  }
+
+  .iso[data-isolated="true"] {
+    & .iso-link {
+      --cut: 22%;
+    }
+
+    & .iso-node:first-child {
+      border-color: var(--color-ember);
+      color: var(--color-ink);
+      box-shadow: 0 0 24px rgb(239 80 40 / 0.35);
+    }
+  }
+
+  /* ---------------------------------------------------------
+     The record: the editable hash chain
+     --------------------------------------------------------- */
+
+  .chain-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgb(255 143 133 / 0.35);
+    border-radius: var(--radius-pill);
+    background: rgb(255 143 133 / 0.06);
+    font-size: var(--text-ui);
+    font-weight: 700;
+    color: var(--color-critical);
+
+    &::before {
+      content: "";
+      flex: none;
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    &[data-ok="true"] {
+      border-color: rgb(125 217 166 / 0.3);
+      background: rgb(125 217 166 / 0.06);
+      color: var(--color-pass);
+    }
+  }
+
+  .chain {
+    border-block-end: 1px solid var(--color-line);
+  }
+
+  /* Each entry hangs off a dotted spine on the left, numbered, so the chain
+     reads as a chain. A broken link turns its stretch of spine and every
+     entry after it critical: none of those can be trusted any more. */
+  .chain-entry,
+  .chain-seal {
+    position: relative;
+    padding: 1.25rem 0 1.25rem 3rem;
+    border-block-start: 1px solid var(--color-line);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(1rem - 1px);
+      border-inline-start: 2px dotted var(--color-ink-3);
+      opacity: 0.6;
+    }
+  }
+
+  .chain-entry {
+    display: grid;
+    gap: 0.75rem 1.5rem;
+
+    @media (width >= 64rem) {
+      grid-template-columns: 14rem minmax(0, 1fr) 15.5rem;
+      align-items: center;
+    }
+
+    &[data-broken="true"]::before {
+      border-inline-start: 2px dashed var(--color-critical);
+      opacity: 1;
+    }
+
+    &[data-broken="true"] .chain-index,
+    &[data-after="true"] .chain-index {
+      border-color: var(--color-critical);
+      color: var(--color-critical);
+    }
+
+    &[data-after="true"] .chain-input {
+      color: var(--color-ink-3);
+    }
+  }
+
+  .chain-index {
+    position: absolute;
+    inset-block-start: 1.375rem;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 2px dotted var(--color-ink-3);
+    border-radius: 50%;
+    background: var(--color-canvas);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--color-ink-2);
+
+    @media (width >= 64rem) {
+      inset-block-start: 50%;
+      translate: 0 -50%;
+    }
+  }
+
+  .chain-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  /* Visibly a field you can type in: a faint fill and a hairline, so people
+     find out they can edit it without being told twice. */
+  .chain-input {
+    inline-size: 100%;
+    /* Grow to fit the text (Chrome and Edge today). Elsewhere it stays one
+       row and scrolls, which still works, it just shows less at once. */
+    field-sizing: content;
+    resize: none;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: rgb(255 255 255 / 0.03);
+    font-family: var(--font-mono);
+    font-size: var(--text-ui);
+    color: var(--color-ink);
+    transition:
+      border-color 150ms ease-out,
+      background-color 150ms ease-out;
+
+    &:hover {
+      border-color: rgb(255 255 255 / 0.22);
+    }
+  }
+
+  .chain-hashes {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.125rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+
+    & dt {
+      color: var(--color-ink-3);
+    }
+
+    & dd {
+      color: var(--color-ink-2);
+    }
+
+    & dd[data-changed="true"] {
+      color: var(--color-critical);
+    }
+  }
+
+  .chain-break {
+    grid-column: 1 / -1;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--color-critical);
+  }
+
+  .chain-ghost {
+    color: var(--color-ink-3);
+
+    & .chain-index {
+      border-style: dashed;
+    }
+  }
+
+  .chain-seal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+
+    &[data-broken="true"] {
+      color: var(--color-critical);
+
+      &::before {
+        border-inline-start: 2px dashed var(--color-critical);
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/* Registered so the cut in the host's network link can open smoothly. */
+@property --cut {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
 
 /* The hero's one load moment. The mark and step icons start dimmed only
