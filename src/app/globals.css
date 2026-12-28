@@ -3,144 +3,90 @@
 /* =============================================================
    Vyrox marketing site: design tokens and the few global rules.
 
-   "Clear glass over a case file". A light mineral canvas lit by
-   one diagonal window light, frosted chrome for the nav and the
-   hero panes, translucent-solid content panels, one cobalt action
-   colour, and ember kept for the V mark alone (it lives in the
-   PNG, so there is no ember token on purpose). Dark mode follows
-   the OS. The values match the console's shared tokens.css so the
-   site and the product read as the same thing.
+   "Two hands in the dark". The whole site sits on one near-black
+   void, the colour of a SOC at 3am. Type is bone white and
+   light-weight at display sizes, so the big lines whisper
+   instead of shout. One accent, ember, comes straight out of the
+   V mark: it lights the mark itself, the nav's pointer glow,
+   links and the focus ring, and nothing else, so it always means
+   "this is Vyrox" or "this is where you are".
 
-   Every ink token is 4.5:1 or better on the darkest canvas corner
-   and on both glass surfaces, in both themes. I checked the
-   composited values, not the raw rgba, because the glass is
-   translucent and what matters is what ends up behind the text.
+   The one loud thing is the hero: pixel hands, a machine's and a
+   person's, reaching for the V.
    ============================================================= */
 
 @theme {
-  /* Canvas, and the window light that falls across it top-left to bottom-right */
-  --color-canvas: #e6eaee;
-  --color-light-from: #f1f4f7;
-  --color-light-to: #d9e0e7;
-
-  /* Glass. Chrome is frosted (nav, hero panes); surface is for content and is
-     never blurred, because blur repaints on every scroll frame. Solid is what
-     both fall back to when blur is unavailable or the OS asks for less
-     transparency. */
-  --color-chrome: rgb(255 255 255 / 0.58);
-  --color-chrome-edge: rgb(255 255 255 / 0.65);
-  --color-surface: rgb(255 255 255 / 0.8);
-  --color-solid: #f7f9fb;
-  --color-line: rgb(17 24 33 / 0.08);
+  /* Canvas. Solid is the opaque fallback for anything translucent. */
+  --color-canvas: #050608;
+  --color-solid: #0d0e11;
+  /* Content panels: a breath of white over the void, never blurred, because
+     blur repaints on every scroll frame. */
+  --color-surface: rgb(255 255 255 / 0.03);
+  --color-line: rgb(255 255 255 / 0.09);
 
   /* Ink */
-  --color-ink: #111821;
-  --color-ink-2: #3b4554;
-  --color-ink-3: #515b6b;
+  --color-ink: #f3f2ef;
+  --color-ink-2: #b3b1ac;
+  --color-ink-3: #8a8883;
 
-  /* Action: links, primary buttons, focus. Never a severity, never decoration. */
-  --color-action: #2340c4;
-  --color-action-hover: #1a2f96;
-  --color-on-action: #ffffff;
-
-  /* Severity and verification, copied from packages/shared tokens.css. In the
-     mock-ups each one always travels with an icon and a word. */
-  --color-critical: #a31d1d;
-  --color-critical-bg: #fce8e6;
-  --color-high: #8f4300;
-  --color-high-bg: #fdecd8;
-  --color-benign: #1b6a43;
-  --color-benign-bg: #e0f2e8;
-  --color-pass: #1b6a43;
-  --color-pass-bg: #e0f2e8;
+  /* Ember, sampled from vyrox-mark.png. The mark and the nav glow use it as
+     is; as text it is too dark to read, so links use the lifted action tone. */
+  --color-ember: #ef5028;
+  --color-action: #ff8a63;
+  --color-action-hover: #ffb194;
 
   /* One family for every word; the mono cut is for data only. The source
      variables come from next/font in layout.tsx. */
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* 1.25 type scale on a 15px body. I bake the display treatment (700,
-     -0.02em, 1.05) into the heading sizes so a heading only needs its size
-     class, and nobody can forget one of the three. */
+  /* Type. Body sizes are the old 1.25 scale on a 15px body. Headings are now
+     light (300) and fluid: a big light line in bone reads as calm and sure of
+     itself, which is the voice a security product should have. Small titles
+     stay at a medium weight so the hierarchy holds without size alone. */
   --text-small: 0.8rem;
   --text-small--line-height: 1.45;
   --text-ui: 0.875rem;
   --text-ui--line-height: 1.45;
   --text-body: 0.9375rem;
-  --text-body--line-height: 1.55;
+  --text-body--line-height: 1.6;
   --text-lead: 1.171875rem;
   --text-lead--line-height: 1.55;
   --text-title: 1.4625rem;
-  --text-title--line-height: 1.2;
-  --text-title--font-weight: 700;
+  --text-title--line-height: 1.25;
+  --text-title--font-weight: 500;
   --text-title--letter-spacing: -0.01em;
   --text-h3: 1.83125rem;
-  --text-h3--line-height: 1.05;
-  --text-h3--font-weight: 700;
-  --text-h3--letter-spacing: -0.02em;
-  --text-h2: 2.2875rem;
-  --text-h2--line-height: 1.05;
-  --text-h2--font-weight: 700;
-  --text-h2--letter-spacing: -0.02em;
-  --text-h1: 2.8625rem;
-  --text-h1--line-height: 1.05;
-  --text-h1--font-weight: 700;
-  --text-h1--letter-spacing: -0.02em;
+  --text-h3--line-height: 1.1;
+  --text-h3--font-weight: 300;
+  --text-h3--letter-spacing: -0.025em;
+  --text-h2: clamp(2.1rem, 1.45rem + 2.1vw, 3.25rem);
+  --text-h2--line-height: 1.06;
+  --text-h2--font-weight: 300;
+  --text-h2--letter-spacing: -0.03em;
+  --text-display: clamp(2.6rem, 1.3rem + 4.7vw, 4.75rem);
+  --text-display--line-height: 1.03;
+  --text-display--font-weight: 300;
+  --text-display--letter-spacing: -0.035em;
 
-  /* Shape hierarchy, smallest to largest. Blurred panes stay at 16px or less. */
+  /* Shape hierarchy, smallest to largest. Anything you press is a pill. */
   --radius-tag: 6px;
   --radius-control: 8px;
-  --radius-panel: 14px;
-  --radius-pane: 16px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
 
-  /* Only chrome casts a shadow; content panels get the hairline instead. */
-  --shadow-chrome: 0 8px 32px rgb(17 24 33 / 0.1);
+  /* A quick start and a long settle: the curve every pointer-driven
+     transition on the site shares. */
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  /* Dark theme. I override the theme variables on :root in the base layer,
-     which Tailwind emits after the theme layer, so every utility that reads
-     var(--color-*) flips without a dark: variant anywhere in the markup. */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-canvas: #0b0f14;
-      --color-light-from: #131a24;
-      --color-light-to: #0b0f14;
-      --color-chrome: rgb(24 30 40 / 0.58);
-      --color-chrome-edge: rgb(255 255 255 / 0.08);
-      --color-surface: rgb(22 28 37 / 0.84);
-      --color-solid: #161c25;
-      --color-line: rgb(255 255 255 / 0.06);
-      --color-ink: #e8ecf2;
-      --color-ink-2: #b8c0cd;
-      --color-ink-3: #9aa3b2;
-      --color-action: #8ca8ff;
-      --color-action-hover: #a9beff;
-      --color-on-action: #0a1236;
-      --color-critical: #ff9b92;
-      --color-critical-bg: #3b1b1d;
-      --color-high: #ffb867;
-      --color-high-bg: #3a2713;
-      --color-benign: #7dd9a6;
-      --color-benign-bg: #14301f;
-      --color-pass: #7dd9a6;
-      --color-pass-bg: #14301f;
-      /* The light shadow vanishes on a near-black canvas, so dark gets a deeper one. */
-      --shadow-chrome: 0 8px 32px rgb(0 0 0 / 0.4);
-    }
-  }
-
   html {
-    color-scheme: light dark;
-    /* The nav is sticky, so anchor jumps need to land below it, not under it. */
+    color-scheme: dark;
+    /* The header is fixed, so anchor jumps need to land below it. */
     scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
-    /* The window light. I put it on html with min-height rather than a fixed
-       background: the root's gradient then spans the whole document, so the
-       page starts bright and dims as you read down, with no fixed-attachment
-       repaint on scroll. */
-    min-height: 100%;
-    background: var(--color-canvas) linear-gradient(135deg, var(--color-light-from), var(--color-light-to)) no-repeat;
+    background: var(--color-canvas);
   }
 
   body {
@@ -152,15 +98,15 @@
   }
 
   ::selection {
-    background: var(--color-action);
-    color: var(--color-on-action);
+    background: var(--color-ember);
+    color: #fff;
   }
 
-  /* One focus ring for everything, glass included: 3px in the action colour,
-     offset so it never sits on top of a translucent edge. */
+  /* One focus ring for everything: 3px in the action tone, offset so it
+     never sits on a translucent edge. */
   :focus-visible {
     outline: 3px solid var(--color-action);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -171,84 +117,266 @@
 }
 
 @layer components {
-  /* Frosted chrome. Only the nav and the two hero panes use this. The light
-     edge on the top and left is the window light catching the glass; the
-     other two edges get the ordinary hairline. */
-  .glass {
-    background: var(--color-chrome);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid var(--color-line);
-    border-top-color: var(--color-chrome-edge);
-    border-left-color: var(--color-chrome-edge);
-    box-shadow: var(--shadow-chrome);
-  }
-
-  /* Without blur, 58% white over the canvas just looks washed out and the
-     pane behind shows through sharp, so both fallbacks go fully solid. */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass {
-      background: var(--color-solid);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .glass {
-      background: var(--color-solid);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  /* Buttons. 44px tall so they are a comfortable touch target, and the only
-     motion is a 150ms colour change that answers the pointer. */
+  /* Buttons. 44px tall so they are a comfortable touch target. Colour and
+     the glow answer the pointer in 150ms; nothing moves. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0 1.25rem;
+    padding: 0 1.375rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     font-size: var(--text-body);
     font-weight: 700;
     white-space: nowrap;
     transition:
       background-color 150ms ease-out,
       border-color 150ms ease-out,
+      box-shadow 150ms ease-out,
       color 150ms ease-out;
   }
 
+  /* Bone on the void: the brightest thing on any screen, so the eye finds
+     the one action without a colour having to shout. */
   .btn-primary {
-    background: var(--color-action);
-    color: var(--color-on-action);
+    background: var(--color-ink);
+    color: var(--color-canvas);
   }
 
   .btn-primary:hover {
-    background: var(--color-action-hover);
+    background: #fff;
+    box-shadow:
+      0 0 0 5px rgb(255 255 255 / 0.07),
+      0 10px 36px rgb(239 80 40 / 0.22);
   }
 
   .btn-secondary {
-    background: var(--color-surface);
-    border-color: var(--color-line);
+    border-color: rgb(255 255 255 / 0.16);
     color: var(--color-ink);
   }
 
   .btn-secondary:hover {
-    border-color: var(--color-ink-3);
+    border-color: rgb(255 255 255 / 0.4);
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  /* The quiet second action next to a primary button: a link that looks
+     like one, so it never competes with the button for attention. */
+  .link-quiet {
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.25);
+    text-underline-offset: 0.3em;
+    transition:
+      color 150ms ease-out,
+      text-decoration-color 150ms ease-out;
+  }
+
+  .link-quiet:hover {
+    color: var(--color-ink);
+    text-decoration-color: currentColor;
+  }
+
+  /* ---------------------------------------------------------
+     Hero
+     --------------------------------------------------------- */
+
+  .hero-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    min-block-size: max(44rem, 100svh);
+    /* Two lights: a cool wash from above, and the V's ember warming the
+       space where the hands meet. */
+    background:
+      radial-gradient(45% 38% at 50% 66%, rgb(239 80 40 / 0.08), transparent 70%),
+      radial-gradient(90% 60% at 50% -10%, rgb(255 255 255 / 0.05), transparent 60%);
+    /* Descendants drift out on this timeline as the hero scrolls away. */
+    view-timeline: --hero block;
+  }
+
+  .hero-hands {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    /* Fade the dots out above the stage's bottom edge, so the arms dissolve
+       into the page instead of ending on a hard crop. */
+    -webkit-mask-image: linear-gradient(#000 70%, transparent 97%);
+    mask-image: linear-gradient(#000 70%, transparent 97%);
+  }
+
+  .hero-scene {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-block-size: 15rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero-steps {
+    --step-gap: clamp(1.75rem, 0.8rem + 3.2vw, 3.75rem);
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: var(--step-gap);
+    padding: 0 1.5rem 2.5rem;
+    color: var(--color-ink);
+  }
+
+  /* A pool of darkness behind the row. The hands' arms run under it on wide
+     screens, and small labels over a field of dots would be hard to read, so
+     the dots dim around the row instead of the labels fighting them. */
+  .hero-steps::after {
+    content: "";
+    position: absolute;
+    inset: -2.5rem -4rem 0;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(5 6 8 / 0.92), rgb(5 6 8 / 0.6) 60%, transparent);
+    pointer-events: none;
+  }
+
+  .hero-steps li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  /* A dotted connector in the gap between two steps, level with the icons,
+     so the row reads as a sequence and not five loose pictures. */
+  .hero-steps li + li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.875rem;
+    inset-inline-end: calc(100% + 0.5rem);
+    inline-size: calc(var(--step-gap) - 1rem);
+    border-block-start: 2px dotted rgb(243 242 239 / 0.2);
+  }
+
+  /* The V. Its box is what the hands aim at, so its size here is the one
+     number that decides how far apart the fingertips stop. */
+  .ember {
+    position: relative;
+    inline-size: clamp(5.25rem, 3.4rem + 4.6vw, 8rem);
+    aspect-ratio: 528 / 521;
+    perspective: 42rem;
+  }
+
+  /* The glow swells once with the hands' reach: HalftoneHands writes --reach
+     (0 when the hands start, 1 when the fingertips nearly touch) on the V's
+     wrapper during the load, then removes it. Unset, it falls back to 1, a
+     steady full glow, which is also what reduced motion gets. */
+  .ember-glow {
+    position: absolute;
+    inset: -140%;
+    pointer-events: none;
+    opacity: calc(0.6 + 0.4 * var(--reach, 1));
+    scale: calc(0.9 + 0.14 * var(--reach, 1));
+    background: radial-gradient(
+      closest-side,
+      rgb(255 226 210 / 0.5),
+      rgb(255 120 72 / 0.3) 16%,
+      rgb(239 80 40 / 0.11) 40%,
+      transparent 72%
+    );
+  }
+
+  /* Faint rays behind the glow: a repeating conic gradient faded out by a
+     radial mask. One gradient, no images, no blur filter. */
+  .ember-rays {
+    position: absolute;
+    inset: -210%;
+    pointer-events: none;
+    background: repeating-conic-gradient(from 4deg, rgb(255 178 145 / 0.12) 0deg 0.7deg, transparent 0.7deg 9deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 8%, transparent 68%);
+    mask-image: radial-gradient(closest-side, #000 8%, transparent 68%);
+  }
+
+  .ember-body {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    /* Same resting turn as REST_X and REST_Y in EmberMark.tsx. */
+    transform: rotateX(8deg) rotateY(-22deg);
+  }
+
+  /* The V outline, traced from vyrox-mark.png and normalised to its own
+     528x521 box (hence the aspect ratio above). */
+  .ember-face {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(
+      50% 100%,
+      0% 0%,
+      49.81% 55.85%,
+      99.9% 0.1%,
+      61.17% 77.16%,
+      60.89% 71.5%,
+      58.62% 72.84%,
+      55.97% 87.81%
+    );
+  }
+
+  /* The front face: lit from the top left, falling to deep ember at the
+     tip, so even flat-on it reads as a surface and not a sticker. */
+  .ember-face:first-child {
+    overflow: hidden;
+    background: linear-gradient(150deg, #ffd9c7 0%, #ff8f62 20%, #ef5028 48%, #b83210 78%, #5e1505 100%);
+  }
+
+  .ember-sheen {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -60%;
+    background: linear-gradient(105deg, transparent 40%, rgb(255 244 236 / 0.5) 50%, transparent 60%);
   }
 }
 
-/* The hero's one load moment. The panes start hidden only when scripts can
-   run and motion is welcome, so GSAP gets a clean first frame and there is no
-   visible-then-hidden flash while the page hydrates. I never hide the
-   headline or the buttons this way: if the bundle fails to load, the worst
-   case is two missing pictures, not a blank hero. Browsers that don't know
-   the scripting feature skip the block and show the panes in place. */
+/* The hero's one load moment. The mark and step icons start dimmed only
+   when scripts can run and motion is welcome, so GSAP gets a clean first
+   frame without a visible-then-hidden flash during hydration. I never hide
+   the headline or the buttons this way: if the bundle fails, the worst case
+   is a hidden mark and dim icons, not a blank hero. Browsers that don't know
+   the scripting feature skip the block and show everything in place. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-hero-pane] {
+  [data-intro="mark"] {
     opacity: 0;
-    transform: translateY(16px);
+    transform: scale(0.6);
+  }
+
+  [data-intro="step"] {
+    opacity: 0.2;
+    transform: translateY(8px);
+  }
+}
+
+/* As the hero scrolls away, the hands and the V drift up and fade, a little
+   slower than the page. Both layers run on the stage's named timeline, so
+   they stay in step and the fingertips stay on the V. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-recede {
+      animation: hero-recede linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 85%;
+    }
+  }
+}
+
+@keyframes hero-recede {
+  to {
+    opacity: 0;
+    translate: 0 -4rem;
   }
 }

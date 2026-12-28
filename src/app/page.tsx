@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 
 /**
  * Landing page, top to bottom:
- *  1. Hero        - headline, the two CTAs, and the layered product panes
+ *  1. Hero        - headline, the two CTAs, the pixel hands reaching for the V
  *  2. HowItWorks  - the five steps every alert goes through, in order
  *  3. Personas    - who it's for: MSSPs and MDR vs lean in-house teams
  *  4. TrustModel  - what you can check yourself without trusting us

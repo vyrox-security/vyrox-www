@@ -33,13 +33,10 @@ export const metadata: Metadata = {
   },
 };
 
-// The browser chrome tint follows the canvas in each theme.
+// The site is dark only, so the browser chrome takes the canvas colour.
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6eaee" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0f14" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#050608",
 };
 
 export default function RootLayout({
