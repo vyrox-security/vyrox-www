@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import AlertStory from "@/components/AlertStory";
-import Pricing from "@/components/Pricing";
+import Pilot from "@/components/Pilot";
 import Footer from "@/components/Footer";
 
 /**
@@ -9,8 +9,8 @@ import Footer from "@/components/Footer";
  *  1. Hero        - headline, the two CTAs, the pixel hands reaching for the V
  *  2. AlertStory  - be the analyst for one alert (#how), then try to change
  *                   the record your decision wrote (#record)
- *  3. Pricing     - the free 30-day design-partner pilot
- *  Footer         - the final call to action and the links
+ *  3. Pilot       - the free 30-day pilot as a printed receipt, and the ask (#access)
+ *  Footer         - brand, release and links
  *
  * Header and Footer sit outside <main> so they become the banner and
  * contentinfo landmarks; the skip link jumps past the sticky nav.
@@ -28,7 +28,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <AlertStory />
-        <Pricing />
+        <Pilot />
       </main>
       <Footer />
     </>

@@ -14,9 +14,15 @@
    The one loud thing is the hero: pixel hands, a machine's and a
    person's, reaching for the V. Below it the page doesn't describe
    the product, it hands it to you: a redacted case file you
-   declassify by scrolling, a decision only you can make, and a
-   hash chain you can try to break. Hairlines and plain type
-   around those, no decoration for its own sake.
+   declassify by scrolling, a decision only you can make, a hash
+   chain you can try to break, and the pilot as a printed receipt.
+   Hairlines and plain type around those, no decoration for its
+   own sake.
+
+   Every ink token clears 4.5:1 on the canvas (I checked the
+   computed values: ink 18:1, ink-2 9.4:1, ink-3 5.7:1, action
+   8.7:1), and the light-weight headings only appear at 30px and
+   up, where 3:1 is the bar and they clear it many times over.
    ============================================================= */
 
 @theme {
@@ -43,6 +49,10 @@
      9:1 on the canvas, and each always travels with a word, never alone. */
   --color-critical: #ff8f85;
   --color-pass: #7dd9a6;
+
+  /* The pilot receipt: the one light object on the page. */
+  --color-paper: #f1efe9;
+  --color-paper-ink: #17181c;
 
   /* One family for every word; the mono cut is for data only. The source
      variables come from next/font in layout.tsx. */
@@ -759,6 +769,67 @@
       }
     }
   }
+
+  /* ---------------------------------------------------------
+     Pilot receipt
+     --------------------------------------------------------- */
+
+  .receipt-printer {
+    position: relative;
+    inline-size: min(100%, 23rem);
+    padding-block-start: 0.375rem;
+
+    /* The slot the receipt feeds out of: a dark recess, lit on its lower lip. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: -1rem;
+      inset-block-start: 0;
+      z-index: 2;
+      block-size: 0.875rem;
+      border-radius: var(--radius-pill);
+      background: #0c0d10;
+      box-shadow:
+        inset 0 3px 6px rgb(0 0 0 / 0.9),
+        0 1px 0 rgb(255 255 255 / 0.08);
+    }
+  }
+
+  /* Clips the receipt at the slot, and owns the scroll timeline the print-out
+     runs on (the receipt itself moves, so it can't be its own timeline). */
+  .receipt-window {
+    overflow: clip;
+    padding-block-start: 0.375rem;
+    view-timeline: --receipt block;
+  }
+
+  .receipt {
+    --zz: 9px;
+    padding: 1.75rem 1.5rem calc(1.75rem + var(--zz));
+    background: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: var(--text-ui);
+    line-height: 1.5;
+    color: var(--color-paper-ink);
+    /* The torn edge: a row of triangles cut out of the bottom by a repeating
+       conic-gradient mask, one tile per tooth. */
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+  }
+
+  .receipt-rule {
+    margin-block: 1rem;
+    border: 0;
+    border-block-start: 2px dashed currentColor;
+    opacity: 0.3;
+  }
+
+  .receipt-leader {
+    flex: 1;
+    translate: 0 -0.3em;
+    border-block-end: 2px dotted currentColor;
+    opacity: 0.3;
+  }
 }
 
 /* Registered so the cut in the host's network link can open smoothly. */
@@ -766,6 +837,25 @@
   syntax: "<length-percentage>";
   inherits: false;
   initial-value: 0%;
+}
+
+/* The receipt prints: it slides down out of the slot as the section scrolls
+   into view, and has finished by the time it reaches the middle of the
+   screen. Without scroll timelines, or with reduced motion, it's just there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt {
+      animation: receipt-print linear both;
+      animation-timeline: --receipt;
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+@keyframes receipt-print {
+  from {
+    translate: 0 -100%;
+  }
 }
 
 /* The hero's one load moment. The mark and step icons start dimmed only
