@@ -1,8 +1,10 @@
 "use client";
 
 /* =============================================================
-   Site header: brand on the left, the section links in a
-   transparent pill dead centre, the access button on the right.
+   Site header: one rounded pill, dead centre, holding the whole
+   header. Brand on the left, the section links in the middle,
+   the access button on the right, so the eye has one object to
+   find instead of three things spread across the width.
 
    The pill is the one piece of chrome that answers the pointer.
    A soft highlight slides to whichever link you're on (CSS
@@ -11,10 +13,11 @@
    here writes the pointer position into two custom properties;
    all the drawing happens in globals.css.
 
-   One list serves every width. On a phone it's a native popover
-   opened by the Menu button, so Escape, light dismiss and focus
-   handling come from the browser rather than from me. From 64rem
-   up the same list is shown inline as the pill.
+   One list serves every width. On a phone the pill runs the width
+   of the screen and the list is a native popover opened by the
+   Menu button, so Escape, light dismiss and focus handling come
+   from the browser rather than from me. From 64rem up the same
+   list is shown inline inside the pill.
    ============================================================= */
 
 import Image from "next/image";
@@ -33,7 +36,7 @@ const NAV = [
  * I set the properties directly instead of holding them in React state:
  * re-rendering the header on every pointermove would be pure waste.
  */
-function trackSpot(e: PointerEvent<HTMLUListElement>) {
+function trackSpot(e: PointerEvent<HTMLDivElement>) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
   el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
@@ -50,14 +53,16 @@ function closeOnNavigate(e: MouseEvent<HTMLUListElement>) {
   if ((e.target as Element).closest("a") && list.matches(":popover-open")) list.hidePopover();
 }
 
-/** Fixed header: brand, the pointer-responsive section pill, and the access CTA. */
+/** Fixed header: brand, section links and the access CTA, all in one pointer-responsive pill. */
 export default function Header() {
   return (
     <header className="site-header">
-      <div className="mx-auto flex h-19 max-w-[88rem] items-center gap-3 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+      {/* The pointer is tracked on the whole pill, not just the links, so
+          the glow follows you over the brand and the button too. */}
+      <div className="nav-shell" onPointerMove={trackSpot}>
         <a
           href="#"
-          className="mr-auto flex items-center gap-2.5 rounded-control lg:mr-0 lg:justify-self-start"
+          className="mr-auto flex items-center gap-2.5 rounded-control lg:mr-0"
           aria-label="Vyrox Security home"
         >
           <Image src="/vyrox-mark.png" alt="" width={581} height={569} priority className="size-6 object-contain" />
@@ -66,14 +71,14 @@ export default function Header() {
           </span>
         </a>
 
-        <nav aria-label="Primary" className="lg:justify-self-center">
+        <nav aria-label="Primary">
           <button type="button" className="nav-menu-btn" popoverTarget="site-menu" aria-controls="site-menu">
             <Menu aria-hidden="true" className="size-4" />
             Menu
           </button>
           {/* No link is marked aria-current: this is one page of in-page
               anchors, and none of them is "the page you are on". */}
-          <ul id="site-menu" popover="auto" className="nav-pill" onPointerMove={trackSpot} onClick={closeOnNavigate}>
+          <ul id="site-menu" popover="auto" className="nav-pill" onClick={closeOnNavigate}>
             {NAV.map((n) => (
               <li key={n.href}>
                 <a href={n.href}>{n.label}</a>
@@ -82,7 +87,7 @@ export default function Header() {
           </ul>
         </nav>
 
-        <a href="#access" className="btn btn-primary hidden min-h-10 px-5 text-ui sm:inline-flex lg:justify-self-end">
+        <a href="#access" className="btn btn-primary hidden min-h-10 px-5 text-ui sm:inline-flex">
           Request access
         </a>
       </div>

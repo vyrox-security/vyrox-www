@@ -1,0 +1,18 @@
+# Installs stay local to video/ and never get committed.
+node_modules/
+.venv/
+__pycache__/
+
+# Everything the pipeline generates: footage, voice, the assembled HyperFrames
+# project and the renders. All of it rebuilds from ./build.sh. The web copy the
+# site serves lives in ../public/demo/, which is committed.
+build/
+renders/
+
+# Large media and model files, wherever they end up.
+*.mp4
+*.webm
+*.wav
+*.pt
+*.pth
+*.onnx

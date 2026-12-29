@@ -1,0 +1,13 @@
+{
+  "name": "vyrox-how-it-works-video",
+  "private": true,
+  "description": "Reproducible build of the How it works video on vyrox.dev (HyperFrames + GSAP, console footage via puppeteer). Run ./build.sh, not npm scripts.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "gsap": "3.14.2",
+    "hyperframes": "0.8.61",
+    "puppeteer-core": "25.19.0"
+  }
+}

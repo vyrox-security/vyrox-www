@@ -1,59 +1,24 @@
 /* =============================================================
-   The one alert the landing page walks you through, and the
-   audit entries it writes for each decision you can make.
+   The alert the How it works video follows, and the audit
+   entries it writes, for the record section under the video.
 
-   Example data with a made-up client (Meridian Health is the
-   same mock tenant the console uses). Every step matches the real
-   pipeline as documented in vyrox-docs; only the names and times
-   are invented.
+   Example data from the console's mock tenant (Meridian Health),
+   so the entries match what the video shows: the same alert, the
+   same host, the same analyst approving the same action. Every
+   step matches the real pipeline as documented in vyrox-docs;
+   only the names and times are invented.
    ============================================================= */
 
 import type { Entry } from "@/lib/chain";
 
-export type Decision = "pending" | "approved" | "denied";
+const HOST = "MERIDIAN-DC-02";
+const EDR = "CrowdStrike Falcon";
 
-export const CASE = {
-  id: "VX-2291",
-  client: "Meridian Health",
-  edr: "CrowdStrike Falcon",
-  title: "Encoded PowerShell on a finance laptop",
-  host: "fin-ws-014",
-  user: "a.ross",
-  command: "powershell.exe -nop -w hidden -enc JABjAGwAaQBlAG4AdAA9AE4AZQB3AC0A",
-  severity: "Critical",
-  confidence: 94,
-  reason: "Pulls a remote script and reads LSASS memory. Likely credential theft.",
-  times: {
-    alert: "10:41:07",
-    verdict: "10:41:08",
-    decision: "10:41:32",
-    action: "10:41:33",
-    pack: "10:41:34",
-  },
-} as const;
-
-/**
- * The audit entries that exist once you've made `decision`. Entries only
- * appear when the thing they record has happened, so while the decision is
- * pending the chain is two entries long.
- */
-export function storyEntries(decision: Decision): Entry[] {
-  const t = CASE.times;
-  const entries: Entry[] = [
-    { time: t.alert, type: "alert.received", payload: `${CASE.edr}: encoded PowerShell on ${CASE.host}` },
-    { time: t.verdict, type: "triage.verdict", payload: "critical, 0.94, likely credential theft" },
-  ];
-  if (decision === "approved") {
-    entries.push(
-      { time: t.decision, type: "decision.approved", payload: `isolate ${CASE.host}, approved by you` },
-      { time: t.action, type: "action.isolated", payload: `proxy isolated ${CASE.host} through ${CASE.edr}` },
-      { time: t.pack, type: "pack.signed", payload: `evidence pack signed for ${CASE.client}` },
-    );
-  } else if (decision === "denied") {
-    entries.push(
-      { time: t.decision, type: "decision.denied", payload: `isolate ${CASE.host}, denied by you` },
-      { time: t.pack, type: "pack.signed", payload: `evidence pack signed for ${CASE.client}` },
-    );
-  }
-  return entries;
-}
+/** The entries the alert writes, from the moment it lands to the signed pack. */
+export const STORY_ENTRIES: readonly Entry[] = [
+  { time: "11:03:12", type: "alert.received", payload: `${EDR}: LSASS memory read on ${HOST}` },
+  { time: "11:03:13", type: "triage.verdict", payload: "critical, 0.94, credential dumping (mimikatz)" },
+  { time: "11:04:40", type: "decision.approved", payload: `isolate ${HOST}, approved by r.mehta` },
+  { time: "11:04:41", type: "action.isolated", payload: `proxy isolated ${HOST} through ${EDR}` },
+  { time: "11:04:42", type: "pack.signed", payload: "evidence pack signed for Meridian Health" },
+];

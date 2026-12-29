@@ -36,12 +36,12 @@ const BARS = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 2, 1, 4, 1, 1, 
 export default function Pilot() {
   return (
     <section id="access" aria-labelledby="access-title" className="mx-auto max-w-[76rem] px-5 pb-28 pt-12 sm:px-8 lg:pb-40">
-      <div className="grid items-start gap-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-24">
-        <div className="lg:pt-20">
+      <div className="grid items-center gap-16 lg:grid-cols-2">
+        <div>
           <h2 id="access-title" className="max-w-[14ch] text-balance text-h2">
             Start with a free pilot.
           </h2>
-          <p className="mt-5 max-w-[36ch] text-pretty text-lead text-ink-2">
+          <p className="mt-4 max-w-[36ch] text-pretty text-lead text-ink-2">
             For MSSPs running many clients, and lean teams running their own. Tell us your EDR and we&apos;ll set it up.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -55,7 +55,7 @@ export default function Pilot() {
           <p className="mt-5 text-small text-ink-3">Request access opens an email to hello@vyrox.dev.</p>
         </div>
 
-        <figure className="receipt-printer justify-self-center lg:justify-self-end">
+        <figure className="receipt-printer justify-self-center">
           <div className="receipt-window">
             <div className="receipt">
               <p className="text-center font-bold tracking-[0.2em]">VYROX SECURITY</p>

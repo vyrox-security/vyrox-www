@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "label": "An alert lands",
+  "start": 2.66,
+  "said": "An alert lands from CrowdStrike. Vyrox checks it's real, and files it under the right client."
+ },
+ {
+  "n": 2,
+  "label": "Rules first, then a model",
+  "start": 9.22,
+  "said": "Rules go first. A model reads the rest, and writes down why. It can't press anything."
+ },
+ {
+  "n": 3,
+  "label": "Your call",
+  "start": 15.58,
+  "said": "Nothing touches the host until a person approves."
+ },
+ {
+  "n": 4,
+  "label": "The proxy acts",
+  "start": 19.9,
+  "said": "Our open-source proxy checks the signed approval, and isolates the host. It can undo it the same way."
+ },
+ {
+  "n": 5,
+  "label": "On the record",
+  "start": 27.0,
+  "said": "Every step lands on a hash-chained record. Change one byte, and the pack fails."
+ }
+]

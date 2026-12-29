@@ -229,32 +229,70 @@
      Site header
      --------------------------------------------------------- */
 
+  /* The header box spans the full width so it can centre the pill, but the
+     pill is the only thing you can see in it. I let clicks fall through the
+     empty strip on either side, or it would eat clicks on whatever scrolls
+     under it. */
   .site-header {
     position: fixed;
     inset-inline: 0;
     inset-block-start: 0;
     z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding-block-start: 0.75rem;
+    padding-inline: 1rem;
+    pointer-events: none;
   }
 
-  /* The bar behind the header. At the top of the page it's invisible, so the
-     nav floats on the hero like the reference drawing; as you scroll it fades
-     up to dark glass so the links stay legible over whatever passes under.
-     The fade is a scroll-driven animation, so no scroll listener. Browsers
-     without scroll timelines skip the @supports block and keep the bar on,
-     which looks fine over the dark hero too. */
-  .site-header::before {
+  /* The one rounded bar that holds the whole header: brand, section links
+     and the access button. On a phone it runs the width of the screen; from
+     64rem up it shrinks to its content and sits dead centre.
+
+     It's the one piece of chrome that answers the pointer. A soft light
+     follows the pointer across the glass (--spot-x and --spot-y come from
+     Header.tsx, --spot fades it in and out) and lights the rim in ember. */
+  .nav-shell {
+    position: relative;
+    isolation: isolate;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    inline-size: 100%;
+    padding: 0.3125rem;
+    padding-inline-start: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: var(--radius-pill);
+    background-color: rgb(255 255 255 / 0.03);
+    background-image: radial-gradient(
+      9rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(255 255 255 / calc(var(--spot) * 0.07)),
+      transparent 70%
+    );
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    transition: --spot 400ms ease-out;
+  }
+
+  /* The dark glass behind the pill. At the top of the page it's invisible,
+     so the pill floats on the hero; as you scroll it fades up so the links
+     stay legible over whatever passes under. The fade is a scroll-driven
+     animation, so no scroll listener. Browsers without scroll timelines skip
+     the @supports block and keep it on, which looks fine over the dark hero
+     too. z-index -1 keeps it under the links; isolation on the pill stops it
+     dropping behind the page. */
+  .nav-shell::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
+    border-radius: inherit;
     background: rgb(5 6 8 / 0.74);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border-block-end: 1px solid var(--color-line);
   }
 
   @supports (animation-timeline: scroll()) {
-    .site-header::before {
+    .nav-shell::before {
       opacity: 0;
       animation: header-solidify linear both;
       animation-timeline: scroll(root);
@@ -263,11 +301,46 @@
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .site-header::before {
-      background: var(--color-solid);
+    .nav-shell {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+
+    .nav-shell::before {
+      background: var(--color-solid);
+    }
+  }
+
+  /* Only a real pointer lights the glass. On touch, :hover sticks after a
+     tap, so tapping Menu would leave the rim glowing. */
+  @media (hover: hover) {
+    .nav-shell:hover {
+      --spot: 1;
+    }
+  }
+
+  /* The ember edge: the same pointer glow, but painted only on the 1px
+     border. The mask cuts the content box out of the padding box, leaving
+     a ring that lights up under the pointer like a rim catching a light. */
+  .nav-shell::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: radial-gradient(
+      6.5rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(239 80 40 / calc(var(--spot) * 0.95)),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
   }
 
   .nav-menu-btn {
@@ -333,10 +406,19 @@
     }
   }
 
-  /* Wide screens: the same list, inline, as a transparent pill. I override
-     the popover's UA styles here rather than removing the attribute, because
-     the menu button that could open it is hidden at this width. */
+  /* Wide screens: the pill hugs its content, and the same list sits inline
+     inside it between the brand and the access button. I override the
+     popover's UA styles here rather than removing the attribute, because
+     the menu button that could open it is hidden at this width. The list
+     itself draws nothing now; the glass, glow and rim all live on
+     .nav-shell. */
   @media (width >= 64rem) {
+    .nav-shell {
+      inline-size: auto;
+      gap: 1rem;
+      padding-inline-start: 1.25rem;
+    }
+
     .nav-menu-btn {
       display: none;
     }
@@ -353,55 +435,16 @@
       inline-size: auto;
       block-size: auto;
       overflow: visible;
-      padding: 0.3125rem;
-      border: 1px solid rgb(255 255 255 / 0.09);
-      border-radius: var(--radius-pill);
+      padding: 0;
+      border: 0;
       color: var(--color-ink);
       box-shadow: none;
-      background-color: rgb(255 255 255 / 0.03);
-      /* A soft light that follows the pointer across the glass. --spot-x and
-         --spot-y come from Header.tsx; --spot fades it in and out. */
-      background-image: radial-gradient(
-        9rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgb(255 255 255 / calc(var(--spot) * 0.07)),
-        transparent 70%
-      );
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
-      transition: --spot 400ms ease-out;
+      background: none;
     }
 
     .nav-pill:popover-open a {
       padding: 0.5rem 1rem;
       font-size: var(--text-ui);
-    }
-
-    .nav-pill:hover {
-      --spot: 1;
-    }
-
-    /* The ember edge: the same pointer glow, but painted only on the 1px
-       border. The mask cuts the content box out of the padding box, leaving
-       a ring that lights up under the pointer like a rim catching a light. */
-    .nav-pill::after {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      padding: 1px;
-      pointer-events: none;
-      background: radial-gradient(
-        6.5rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
-        rgb(239 80 40 / calc(var(--spot) * 0.95)),
-        transparent 70%
-      );
-      -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
     }
 
     /* The highlight that slides to whichever link the pointer or focus is on.
@@ -620,211 +663,75 @@
   }
 
   /* ---------------------------------------------------------
-     Alert story: the case file and the steps beside it
+     How it works: the demo video
      --------------------------------------------------------- */
 
-  /* The case file stays in view while the steps scroll past. On a phone it
-     sits over the top of the screen and the steps slide under it, so it
-     needs an opaque backing there; on wide screens it has its own column. */
-  .story-case {
-    position: sticky;
-    inset-block-start: 5rem;
-    z-index: 2;
-    align-self: start;
-    padding-block: 0.75rem;
-    background: var(--color-canvas);
-
-    @media (width >= 64rem) {
-      inset-block-start: 7.5rem;
-      padding-block: 0;
-      background: none;
-    }
-  }
-
-  .story-step {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-block-size: 72svh;
-    padding-block: 3rem;
-    transition: opacity 450ms var(--ease-glide);
-  }
-
-  /* Steps you aren't on fade back, so the eye stays on the one the case file
-     is showing. Only with scripts (otherwise nothing ever becomes active),
-     never on the step holding focus, and not when the OS asks for contrast. */
-  @media (scripting: enabled) and (prefers-contrast: no-preference) {
-    .story-step[data-active="false"]:not(:focus-within) {
-      opacity: 0.35;
-    }
-  }
-
-  .case {
-    overflow: clip;
-    border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
-    background: #0a0b0e;
-  }
-
-  .case-head {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 0.75rem 1.25rem;
-    border-block-end: 1px solid var(--color-line);
-    font-size: var(--text-small);
-    color: var(--color-ink-2);
-  }
-
-  .case-part {
-    padding: 1rem 1.25rem;
-
-    & + & {
-      border-block-start: 1px dashed rgb(255 255 255 / 0.08);
-    }
-
-    @media (width < 64rem) {
-      padding-block: 0.625rem;
-    }
-  }
-
-  .case-label {
-    font-size: var(--text-small);
-    color: var(--color-ink-3);
-  }
-
-  .case-data {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.25rem 1rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-
-    & dt {
-      color: var(--color-ink-3);
-    }
-  }
-
-  .case-chip {
-    display: inline-flex;
-    padding: 0.125rem 0.5rem;
-    border-radius: var(--radius-tag);
-    background: rgb(255 143 133 / 0.12);
-    font-size: var(--text-small);
-    font-weight: 700;
-    color: var(--color-critical);
-  }
-
-  /* Redaction. Every not-yet-reached fact sits under a black bar that slides
-     off, right to left, when its part opens. The text is always in the DOM
-     underneath; only the bar moves, and only on the compositor. */
-  .redact {
+  /* The video sits in a pane of the same glass as the header pill: a
+     hairline, a faint white fill and a blur, over a dark underlayer so the
+     poster reads the same whatever scrolls behind it. */
+  .demo-frame {
     position: relative;
+    isolation: isolate;
+    padding: 0.375rem;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 1.75rem;
+    background-color: rgb(255 255 255 / 0.03);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 40px 120px rgb(0 0 0 / 0.5);
 
-    &::after {
+    &::before {
       content: "";
       position: absolute;
-      inset: 0.06em -0.15em;
-      border-radius: 3px;
-      background: #26282e;
-      transform-origin: right center;
-      transition: scale 700ms var(--ease-glide);
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: rgb(5 6 8 / 0.74);
+    }
 
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
+    & video {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: calc(1.75rem - 0.375rem);
+      background: var(--color-canvas);
+      cursor: pointer;
     }
   }
 
-  .case-part[data-open="true"] .redact::after {
-    scale: 0 1;
-  }
-
-  /* The decision, rubber-stamped. It's only rendered once you decide, so
-     @starting-style gives it the moment of coming down onto the page. */
-  .stamp {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding: 0.5rem 0.9rem;
-    border: 2px solid currentColor;
-    border-radius: 6px;
-    rotate: -5deg;
-    font-size: 1.35rem;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-ember);
-    transition:
-      scale 380ms cubic-bezier(0.2, 1.5, 0.35, 1),
-      opacity 160ms ease-out;
-
-    @starting-style {
-      scale: 1.8;
-      opacity: 0;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: opacity 160ms ease-out;
-
-      @starting-style {
-        scale: 1;
-      }
-    }
-
-    &[data-decision="denied"] {
-      color: var(--color-ink-2);
-    }
-  }
-
-  .stamp-by {
-    font-size: var(--text-small);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: none;
-  }
-
-  /* The host's link to the network, as a dotted line that's cut in the
-     middle when the proxy isolates it. --cut is registered below so the gap
-     opens smoothly instead of appearing. */
-  .iso {
+  /* Play, bottom right: the burned-in captions are centred, so this
+     corner stays clear of them. */
+  .demo-controls {
+    position: absolute;
+    inset-block-end: 1.125rem;
+    inset-inline-end: 1.125rem;
     display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-  }
 
-  .iso-node {
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-tag);
-    color: var(--color-ink-2);
-    transition:
-      color 400ms ease-out,
-      border-color 400ms ease-out,
-      box-shadow 400ms ease-out;
-  }
-
-  .iso-link {
-    flex: 1;
-    block-size: 2px;
-    background: repeating-linear-gradient(90deg, var(--color-ink-3) 0 2px, transparent 2px 6px);
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - var(--cut)), transparent 0 calc(50% + var(--cut)), #000 0);
-    mask-image: linear-gradient(90deg, #000 calc(50% - var(--cut)), transparent 0 calc(50% + var(--cut)), #000 0);
-    transition: --cut 700ms var(--ease-glide);
-  }
-
-  .iso[data-isolated="true"] {
-    & .iso-link {
-      --cut: 22%;
+    /* On a phone the captions span most of the frame, so the button moves
+       out from over the video to a row under it. */
+    @media (width < 40rem) {
+      position: static;
+      justify-content: flex-end;
+      padding: 0.5rem 0.25rem 0.125rem;
     }
+  }
 
-    & .iso-node:first-child {
-      border-color: var(--color-ember);
-      color: var(--color-ink);
-      box-shadow: 0 0 24px rgb(239 80 40 / 0.35);
+  /* The play button is only its icon; its label is aria-label. */
+  .demo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.5rem;
+    min-inline-size: 2.5rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: var(--radius-pill);
+    background: rgb(8 9 11 / 0.8);
+    color: var(--color-ink);
+    transition: border-color 150ms ease-out;
+
+    &:hover {
+      border-color: rgb(255 255 255 / 0.32);
     }
   }
 
@@ -832,30 +739,14 @@
      The record: the editable hash chain
      --------------------------------------------------------- */
 
+  /* The verdict is plain text in the colour of the outcome: critical until
+     the chain verifies, pass once it does. */
   .chain-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid rgb(255 143 133 / 0.35);
-    border-radius: var(--radius-pill);
-    background: rgb(255 143 133 / 0.06);
     font-size: var(--text-ui);
     font-weight: 700;
     color: var(--color-critical);
 
-    &::before {
-      content: "";
-      flex: none;
-      inline-size: 0.5rem;
-      block-size: 0.5rem;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
     &[data-ok="true"] {
-      border-color: rgb(125 217 166 / 0.3);
-      background: rgb(125 217 166 / 0.06);
       color: var(--color-pass);
     }
   }
@@ -864,23 +755,14 @@
     border-block-end: 1px solid var(--color-line);
   }
 
-  /* Each entry hangs off a dotted spine on the left, numbered, so the chain
-     reads as a chain. A broken link turns its stretch of spine and every
-     entry after it critical: none of those can be trusted any more. */
+  /* One row per entry, numbered because the status names entries by number.
+     A broken link turns its number critical, and every number after it:
+     none of those entries can be trusted any more. */
   .chain-entry,
   .chain-seal {
     position: relative;
-    padding: 1.25rem 0 1.25rem 3rem;
+    padding: 1.25rem 0 1.25rem 2.5rem;
     border-block-start: 1px solid var(--color-line);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      inset-inline-start: calc(1rem - 1px);
-      border-inline-start: 2px dotted var(--color-ink-3);
-      opacity: 0.6;
-    }
   }
 
   .chain-entry {
@@ -892,14 +774,8 @@
       align-items: center;
     }
 
-    &[data-broken="true"]::before {
-      border-inline-start: 2px dashed var(--color-critical);
-      opacity: 1;
-    }
-
     &[data-broken="true"] .chain-index,
     &[data-after="true"] .chain-index {
-      border-color: var(--color-critical);
       color: var(--color-critical);
     }
 
@@ -908,29 +784,19 @@
     }
   }
 
+  /* Hung off the meta line, out in the row's 2.5rem gutter, so it stays level
+     with the time and type even when a break message makes the row taller. */
   .chain-index {
     position: absolute;
-    inset-block-start: 1.375rem;
-    inset-inline-start: 0;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 2px dotted var(--color-ink-3);
-    border-radius: 50%;
-    background: var(--color-canvas);
+    inset-block-start: 0;
+    inset-inline-start: -2.5rem;
     font-family: var(--font-mono);
     font-size: var(--text-small);
-    color: var(--color-ink-2);
-
-    @media (width >= 64rem) {
-      inset-block-start: 50%;
-      translate: 0 -50%;
-    }
+    color: var(--color-ink-3);
   }
 
   .chain-meta {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -988,14 +854,6 @@
     color: var(--color-critical);
   }
 
-  .chain-ghost {
-    color: var(--color-ink-3);
-
-    & .chain-index {
-      border-style: dashed;
-    }
-  }
-
   .chain-seal {
     display: flex;
     flex-wrap: wrap;
@@ -1004,11 +862,6 @@
 
     &[data-broken="true"] {
       color: var(--color-critical);
-
-      &::before {
-        border-inline-start: 2px dashed var(--color-critical);
-        opacity: 1;
-      }
     }
   }
 
@@ -1072,13 +925,6 @@
     border-block-end: 2px dotted currentColor;
     opacity: 0.3;
   }
-}
-
-/* Registered so the cut in the host's network link can open smoothly. */
-@property --cut {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0%;
 }
 
 /* The receipt prints: it slides down out of the slot as the section scrolls
