@@ -1,0 +1,21 @@
+# Local, offline voice: Kokoro-82M (Apache-2.0) through hexgrad's kokoro package,
+# which returns word-level timestamps for English, so the captions need no
+# separate aligner. CPU torch keeps the install small; seven short lines don't
+# need a GPU.
+#
+# ./build.sh setup installs requirements-lock.txt, which pins every package to
+# the set I tested. After changing a line here, regenerate the lock:
+#   uv pip compile requirements.txt --python-version 3.12 --index-strategy unsafe-best-match --emit-index-url -o requirements-lock.txt
+#
+# torch stays at 2.13.0 or later (2.8.0 had a checkpoint-loading RCE). 2.16.0
+# drops torch.jit.script, which curated-transformers (pulled in by misaki[en])
+# calls on import, so 2.15.0 is the newest that runs.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+kokoro==0.9.4
+misaki[en]==0.9.4
+soundfile==0.13.1
+numpy==2.2.6
+# misaki's English G2P needs this spaCy model; pinning the wheel stops it
+# trying to pip-install itself at runtime inside a uv venv (no pip there).
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

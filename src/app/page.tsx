@@ -7,8 +7,8 @@ import Footer from "@/components/Footer";
 /**
  * Landing page, top to bottom:
  *  1. Hero        - headline, the two CTAs, the pixel hands reaching for the V
- *  2. AlertStory  - be the analyst for one alert (#how), then try to change
- *                   the record your decision wrote (#record)
+ *  2. AlertStory  - a step tour of one alert beside the console (#how),
+ *                   then try to change the record your decision wrote (#record)
  *  3. Pilot       - the free 30-day pilot as a printed receipt, and the ask (#access)
  *  Footer         - brand, release and links
  *
